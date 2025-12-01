@@ -32,6 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user = $result->fetch_assoc();
                 $hash = $user['password'];
                 //salaaaam
+                //hamigi salam
+                
 //salaaam
                 // بررسی پسورد با password_verify
                 if (password_verify($password, $hash)) {
