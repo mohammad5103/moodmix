@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MoodMix - Library (Demo)</title>
+
+  <!-- فونت -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#4a3636; /* کلی پس‌زمینه */
+      --card:#533d3d;
+      --muted:#c8a78a;
+      --accent:#ef8b56; /* نارنجی */
+      --peach:#efc7b7;
+      --text:#e9d9d6;
+      --secondary:#b59a84;
+      --nav-active:#ff8b4a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      justify-content:center;
+      padding:20px 0;
+    }
+
+    /* قاب شبیه موبایل */
+    .viewport {
+      width:412px; /* شبیه اندازه تصویر */
+      max-width:95%;
+      min-height:812px;
+      background:linear-gradient(180deg,var(--bg), #432f2f 60%);
+      border-radius:12px;
+      padding:18px;
+      position:relative;
+      box-shadow:0 10px 30px rgba(0,0,0,0.5);
+      overflow:hidden;
+    }
+
+    /* status bar */
+    .status {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:var(--secondary);
+      font-size:13px;
+      margin-bottom:14px;
+    }
+    .status .left{display:flex; gap:10px; align-items:center}
+    .logo {
+      width:40px; height:40px;
+      background:linear-gradient(135deg,#5b2c83,#6b3d9d);
+      border-radius:8px;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;color:white;font-size:12px;
+      box-shadow:0 4px 8px rgba(0,0,0,0.3);
+    }
+    .search {
+      width:34px;height:34px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      background:transparent;border:1px solid rgba(255,255,255,0.06);
+      color:var(--accent);
+    }
+
+    /* header */
+    .header {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      margin-top:6px;
+    }
+    .title {
+      font-size:64px;
+      line-height:0.9;
+      color:var(--peach);
+      font-weight:700;
+      letter-spacing:-1px;
+      margin:0;
+    }
+    .view-all {
+      color:var(--secondary);
+      font-weight:600;
+      font-size:14px;
+    }
+
+    /* carousel of big albums */
+    .albums {
+      margin-top:18px;
+      padding-bottom:8px;
+      overflow-x:auto;
+      display:flex;
+      gap:18px;
+      scroll-snap-type:x mandatory;
+      -webkit-overflow-scrolling:touch;
+    }
+    .album {
+      min-width:200px;
+      height:200px;
+      background:linear-gradient(180deg,#222,#111);
+      border-radius:14px;
+      flex:0 0 auto;
+      scroll-snap-align:center;
+      position:relative;
+      box-shadow:0 10px 25px rgba(0,0,0,0.45);
+      display:flex;align-items:center;justify-content:center;
+      transition:transform .25s ease, box-shadow .25s ease;
+      overflow:hidden;
+    }
+    .album.large { min-width:260px; height:260px; transform:translateY(-6px) scale(1.03); }
+    .album img { width:100%; height:100%; object-fit:cover; display:block; }
+
+    /* section title */
+    .section-title {
+      margin-top:22px;
+      color:var(--accent);
+      font-weight:700;
+      font-size:20px;
+    }
+
+    /* player card */
+    .player {
+      margin-top:14px;
+      background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.15));
+      border-radius:12px;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      position:relative;
+      box-shadow:0 8px 20px rgba(0,0,0,0.45);
+      overflow:hidden;
+    }
+    .player .media {
+      height:160px;
+      border-radius:8px;
+      background:#000;
+      position:relative;
+      overflow:hidden;
+    }
+    .player .media img { width:100%; height:100%; object-fit:cover; display:block; filter:contrast(0.9) saturate(1.1); }
+
+    .play-btn {
+      position:absolute;
+      left:50%; top:50%;
+      transform:translate(-50%,-50%);
+      width:68px; height:68px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.06);
+      display:flex;align-items:center;justify-content:center;
+      border:2px solid rgba(255,255,255,0.16);
+      cursor:pointer;
+    }
+    .play-btn svg { width:30px; height:30px; fill:white; opacity:0.95; }
+
+    .player .controls {
+      display:flex;align-items:center;justify-content:space-between;
+      margin-top:6px;
+    }
+
+    .progress-wrap {
+      width:100%;
+      display:flex;align-items:center;gap:12px;
+    }
+    .time { font-size:12px; color:var(--secondary); width:36px; text-align:left; }
+    .progress {
+      height:6px;
+      background:rgba(255,255,255,0.08);
+      border-radius:6px;
+      flex:1;
+      position:relative;
+      overflow:hidden;
+    }
+    .progress .bar {
+      height:100%;
+      background:linear-gradient(90deg,#c3d84a,#ffed4d);
+      width:6%;
+      border-radius:6px;
+    }
+
+    /* arrows */
+    .arrow {
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      width:36px;height:36px;border-radius:50%;
+      background:var(--accent);
+      display:flex;align-items:center;justify-content:center;
+      color:#fff; font-weight:700; cursor:pointer;
+      box-shadow:0 5px 12px rgba(0,0,0,0.35);
+    }
+    .arrow.left{ left:8px }
+    .arrow.right{ right:8px }
+
+    /* related list */
+    .related {
+      margin-top:18px;
+    }
+    .song {
+      display:flex;align-items:center;gap:12px;
+      padding:10px 6px;
+      border-radius:8px;
+    }
+    .song + .song { margin-top:8px; }
+
+    .num { color:var(--secondary); width:26px; font-weight:600; font-size:14px }
+    .thumb {
+      width:44px; height:44px; border-radius:8px; overflow:hidden; flex:0 0 44px;
+      box-shadow:0 6px 14px rgba(0,0,0,0.4);
+    }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .meta { flex:1; }
+    .meta .name { font-weight:600; color:var(--text); font-size:15px }
+    .meta .artist { font-size:12px; color:var(--secondary); margin-top:3px }
+
+    .more { color:var(--secondary); width:28px; text-align:center; }
+
+    /* bottom nav */
+    .bottom {
+      position:absolute;
+      left:18px; right:18px; bottom:12px;
+      height:64px;
+      display:flex;align-items:center;justify-content:space-between;
+      background:transparent;
+    }
+    .nav {
+      width:100%;
+      background:linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02));
+      border-radius:14px;
+      padding:8px 18px;
+      display:flex;justify-content:space-between;align-items:center;
+      gap:8px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.5);
+    }
+    .nav .item {
+      display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--secondary);
+      font-size:12px; width:66px; text-align:center;
+    }
+    .nav .item.active { color:var(--nav-active); }
+    .nav svg { width:20px; height:20px; }
+
+    /* small responsive helpers */
+    @media (max-width:420px){
+      .viewport{ width:360px }
+      .title{ font-size:54px }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="viewport" dir="ltr">
+
+    <div class="status">
+      <div class="left">
+        <div class="logo">MoodMix</div>
+        <div style="margin-left:8px;color:var(--muted);font-weight:600">Library</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div style="color:var(--muted);font-size:13px">9:41</div>
+        <div class="search" title="search">
+          <!-- search icon -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="header">
+      <h1 class="title">R&B</h1>
+      <div class="view-all">View all</div>
+    </div>
+
+    <!-- album scroller -->
+    <div class="albums" id="albums">
+      <div class="album" style="background:linear-gradient(180deg,#9b2c65,#66193a)">
+        <img src="https://images.unsplash.com/photo-1508921912186-1d1a45ebb3c1?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=8c5c1df16452e8f5f3f0d8ff6b225b16" alt="">
+      </div>
+      <div class="album large" id="centerAlbum">
+        <img src="https://images.unsplash.com/photo-1521334884684-d80222895322?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=52a3a3a7f5f6c9b7b1f5d8c0e2b4f9d0" alt="">
+      </div>
+      <div class="album" style="background:linear-gradient(180deg,#1b6aa9,#0f3d66)">
+        <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=9d45a63f3a8f9b7c8e1f3b0d3229f6f1" alt="">
+      </div>
+    </div>
+
+    <div class="section-title">Top songs this week</div>
+
+    <div class="player" id="playerCard">
+      <div class="media" id="mediaWrap">
+        <img id="playerCover" src="https://images.unsplash.com/photo-1508921912186-1d1a45ebb3c1?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=8c5c1df16452e8f5f3f0d8ff6b225b16" alt="cover">
+        <div class="play-btn" id="playBtn" title="play/pause">
+          <svg id="playIcon" viewBox="0 0 24 24"><path d="M5 3v18l15-9z"></path></svg>
+        </div>
+
+        <div class="arrow left" id="leftArrow" title="previous">&#8592;</div>
+        <div class="arrow right" id="rightArrow" title="next">&#8594;</div>
+      </div>
+
+      <div class="controls">
+        <div style="display:flex;flex-direction:column;">
+          <div style="font-weight:700">Pray For You</div>
+          <div style="font-size:13px;color:var(--secondary);margin-top:4px">The Weekend</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:flex-end">
+          <div style="width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;color:var(--secondary)">❤</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="progress-wrap">
+          <div class="time" id="curTime">2:46</div>
+          <div class="progress" id="progressBar">
+            <div class="bar" id="progressFill"></div>
+          </div>
+          <div class="time" id="durTime">3:05</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:18px">Related songs</div>
+    <div class="related" id="relatedList">
+      <div class="song">
+        <div class="num">01</div>
+        <div class="thumb"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1a334df5c2d2d3e0a9f5b6a3d8a5a1b2" alt=""></div>
+        <div class="meta">
+          <div class="name">Nice For What</div>
+          <div class="artist">Avinci John</div>
+        </div>
+        <div class="more">⋯</div>
+      </div>
+
+      <div class="song">
+        <div class="num">02</div>
+        <div class="thumb"><img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3b5f5f4bfa0927e2f6e9e9a6571a2d6f" alt=""></div>
+        <div class="meta">
+          <div class="name">Where can I get some ?</div>
+          <div class="artist">Arian Grande</div>
+        </div>
+        <div class="more">⋯</div>
+      </div>
+
+      <div class="song">
+        <div class="num">03</div>
+        <div class="thumb"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=ad6d3a1c3a4b2c6f7f1d4b0c7d8e9a1b" alt=""></div>
+        <div class="meta">
+          <div class="name">Why do we use it ?</div>
+          <div class="artist">Alan Walker</div>
+        </div>
+        <div class="more">⋯</div>
+      </div>
+    </div>
+
+    <!-- bottom nav -->
+    <div class="bottom">
+      <div class="nav" role="navigation" aria-label="bottom navigation">
+        <div class="item active">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 11.5L12 4l9 7.5v7a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-7z" fill="currentColor"/></svg>
+          <div>Home</div>
+        </div>
+        <div class="item">
+          <svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" fill="currentColor"/></svg>
+          <div>Explore</div>
+        </div>
+        <div class="item">
+          <svg viewBox="0 0 24 24"><path d="M12 2L15 8h6l-4.8 3.5 1.8 6.5L12 14.5 5 18l1.8-6.5L2 8h6z" fill="currentColor"/></svg>
+          <div>Ai</div>
+        </div>
+        <div class="item">
+          <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v1h18v-1c0-3.5-4-6-9-6z" fill="currentColor"/></svg>
+          <div>Account</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- hidden audio -->
+    <audio id="audio" preload="auto" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+  </div>
+
+  <script>
+    // ساده‌سازی: کنترل play/pause و پیشرفت
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const playIcon = document.getElementById('playIcon');
+    const progressFill = document.getElementById('progressFill');
+    const curTime = document.getElementById('curTime');
+    const durTime = document.getElementById('durTime');
+
+    let isPlaying = false;
+
+    function formatTime(sec) {
+      if (isNaN(sec)) return '0:00';
+      const m = Math.floor(sec/60);
+      const s = Math.floor(sec%60).toString().padStart(2,'0');
+      return m + ':' + s;
+    }
+
+    audio.addEventListener('loadedmetadata', () => {
+      durTime.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      const pct = (audio.currentTime / audio.duration) * 100;
+      progressFill.style.width = (isNaN(pct) ? 0 : pct) + '%';
+      curTime.textContent = formatTime(audio.currentTime);
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (!isPlaying) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener('play', () => {
+      isPlaying = true;
+      // change icon to pause
+      playIcon.innerHTML = '<rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect>';
+      playBtn.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02))';
+    });
+
+    audio.addEventListener('pause', () => {
+      isPlaying = false;
+      // change icon to play
+      playIcon.innerHTML = '<path d="M5 3v18l15-9z"></path>';
+    });
+
+    // کلیک روی نوار پیشرفت برای seek
+    const progressBar = document.getElementById('progressBar');
+    progressBar.addEventListener('click', (e) => {
+      const rect = progressBar.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const pct = x / rect.width;
+      audio.currentTime = pct * audio.duration;
+    });
+
+    // arrows برای اسکرول آلبوم‌ها
+    const albums = document.getElementById('albums');
+    const leftArrow = document.getElementById('leftArrow');
+    const rightArrow = document.getElementById('rightArrow');
+
+    leftArrow.addEventListener('click', () => {
+      albums.scrollBy({ left: -220, behavior: 'smooth' });
+    });
+    rightArrow.addEventListener('click', () => {
+      albums.scrollBy({ left: 220, behavior: 'smooth' });
+    });
+
+    // برای جلوه بهتر: وقتی آلبوم وسط نزدیک مرکز است بزرگ‌تر نمایش داده شود
+    const albumItems = document.querySelectorAll('.album');
+    function updateScale(){
+      const center = albums.getBoundingClientRect().left + albums.clientWidth/2;
+      albumItems.forEach(it => {
+        const r = it.getBoundingClientRect();
+        const itemCenter = r.left + r.width/2;
+        const dist = Math.abs(center - itemCenter);
+        const scale = Math.max(0.9, 1.05 - (dist / (albums.clientWidth)) );
+        it.style.transform = 'translateY(' + (-6 * (scale - 0.9)/0.15) + 'px) scale(' + scale + ')';
+        it.style.boxShadow = scale > 1 ? '0 14px 30px rgba(0,0,0,0.6)' : '0 8px 22px rgba(0,0,0,0.45)';
+      });
+    }
+    albums.addEventListener('scroll', updateScale);
+    window.addEventListener('resize', updateScale);
+    updateScale();
+
+    // کلیک روی موزیک‌های مرتبط برای تغییر کاور و پلیر
+    const relatedList = document.getElementById('relatedList');
+    relatedList.addEventListener('click', (e) => {
+      const song = e.target.closest('.song');
+      if (!song) return;
+      const img = song.querySelector('img');
+      const cover = document.getElementById('playerCover');
+      cover.src = img.src;
+      // تغییر عنوان (در دمو ثابت)
+      // در سناریوی واقعی عنوان/آرتیست و منبع آهنگ را نیز بروز کنید
+      audio.currentTime = 0;
+      audio.play();
+    });
+
+    // راهنمای کوتاه برای لمس: روی کارت‌ها اسکرول کنید، روی play زده تا اجرا شود
+  </script>
+</body>
+</html>
