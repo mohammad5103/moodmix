@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($result && $result->num_rows === 1) {
                 $user = $result->fetch_assoc();
                 $hash = $user['password'];
-
+//salaaam
                 // بررسی پسورد با password_verify
                 if (password_verify($password, $hash)) {
                     // لاگین موفق — مقداردهی session
