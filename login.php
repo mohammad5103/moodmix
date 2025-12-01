@@ -83,5 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
     <p style="font-size:12px; opacity:0.8; margin-top:10px;">اگر اکانت ندارید، از create_user.php استفاده کنید.</p>
   </div>
+  <div\>
 </body>
 </html>
